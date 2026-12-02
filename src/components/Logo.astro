@@ -1,0 +1,14 @@
+---
+import Icone from './Icone.astro';
+import site from '../data/site.json';
+interface Props { tamanho?: 'sm' | 'lg'; claro?: boolean }
+const { tamanho = 'sm', claro = false } = Astro.props;
+---
+<span class:list={['marca', `marca--${tamanho}`, { 'marca--claro': claro }]}>
+  <Icone size={tamanho === 'lg' ? 96 : 52} />
+  <span class="marca__texto">
+    <span class="marca__nome">JOSÉ GERMINO</span>
+    <span class="marca__sub">IMÓVEIS</span>
+    <span class="marca__creci">{site.creci.toUpperCase()}</span>
+  </span>
+</span>

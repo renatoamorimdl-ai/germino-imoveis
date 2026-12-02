@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 520"><circle cx="260" cy="260" r="252" fill="#E3E6EA"/><circle cx="260" cy="260" r="236" fill="#FFBF2D"/><g transform="translate(260 270) scale(1.12) translate(-262 -270)"><polygon points="290,182 330,160 330,205" fill="#A7AAB1"/>
+<polygon points="272,186 350,207 350,410 272,410" fill="#CDD0D6" stroke="#151515" stroke-width="10"/>
+<polygon points="155,178 265,140 265,410 155,410" fill="#FFFFFF" stroke="#151515" stroke-width="10"/>
+<polygon points="185,306 370,263 370,410 185,410" fill="#FFFFFF" stroke="#151515" stroke-width="10"/>
+<polygon points="190,309 275,289 275,405 190,405" fill="#CDD0D6"/>
+<line x1="140" y1="126" x2="140" y2="414" stroke="#151515" stroke-width="5"/>
+<line x1="278" y1="126" x2="278" y2="414" stroke="#151515" stroke-width="5"/>
+<line x1="126" y1="311" x2="398" y2="239" stroke="#151515" stroke-width="5"/>
+<g fill="#151515"><rect x="195" y="214" width="12" height="12"/><rect x="210" y="214" width="12" height="12"/><rect x="195" y="229" width="12" height="12"/><rect x="210" y="229" width="12" height="12"/><rect x="297" y="306" width="12" height="12"/><rect x="312" y="306" width="12" height="12"/><rect x="297" y="321" width="12" height="12"/><rect x="312" y="321" width="12" height="12"/></g></g></svg>

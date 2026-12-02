@@ -1,12 +1,13 @@
 ---
 import site from '../data/site.json';
 import { whatsappLink } from '../lib/imoveis';
+import Logo from '../components/Logo.astro';
 import '../styles/global.css';
 
 interface Props { title?: string; description?: string; image?: string }
-const { title, description = site.slogan, image } = Astro.props;
+const { title, description = `${site.slogan} ${site.descricao}`, image } = Astro.props;
 const fullTitle = title ? `${title} | ${site.nome}` : `${site.nome} – ${site.slogan}`;
-const ogImage = image ? new URL(image, Astro.site).href : undefined;
+const ogImage = new URL(image ?? '/brand/og.png', Astro.site).href;
 const path = Astro.url.pathname;
 ---
 <!doctype html>
@@ -18,10 +19,15 @@ const path = Astro.url.pathname;
     <meta name="description" content={description} />
     <link rel="canonical" href={new URL(path, Astro.site).href} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/brand/icone-180.png" />
+    <meta name="theme-color" content="#151515" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta property="og:image" content={ogImage} />
     <meta property="og:locale" content="pt_BR" />
 
     {site.googleTagId && (
@@ -49,7 +55,7 @@ const path = Astro.url.pathname;
   <body>
     <header class="topo">
       <div class="container topo__inner">
-        <a href="/" class="logo">{site.nome}</a>
+        <a href="/" class="logo" aria-label={`${site.nome} – página inicial`}><Logo /></a>
         <nav>
           <a href="/imoveis?finalidade=venda">Comprar</a>
           <a href="/imoveis?finalidade=aluguel">Alugar</a>
@@ -63,16 +69,21 @@ const path = Astro.url.pathname;
     <footer class="rodape">
       <div class="container rodape__inner">
         <div>
-          <strong>{site.nome}</strong>
-          <p>{site.endereco}</p>
-          <p>{site.creci}</p>
+          <Logo claro />
+          <p class="rodape__slogan">{site.slogan}</p>
         </div>
         <div>
-          <p><a href={whatsappLink()} data-lead="footer">{site.telefone}</a></p>
-          <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
-          {site.instagram && <p><a href={site.instagram} target="_blank" rel="noopener">Instagram</a></p>}
+          <h4>Atendimento</h4>
+          <p><a href={whatsappLink()} data-lead="footer">WhatsApp {site.telefone}</a></p>
+          {site.instagram && <p><a href={site.instagram} target="_blank" rel="noopener">Instagram @imobiliariagerminoimoveis</a></p>}
+        </div>
+        <div>
+          <h4>Endereço</h4>
+          <p>{site.endereco}</p>
+          {site.googleMaps && <p><a href={site.googleMaps} target="_blank" rel="noopener">Ver no Google Maps →</a></p>}
         </div>
       </div>
+      <div class="container rodape__base">© {new Date().getFullYear()} {site.nome} · {site.creci}</div>
     </footer>
 
     <a href={whatsappLink()} class="whats-float" aria-label="Falar no WhatsApp" data-lead="float">

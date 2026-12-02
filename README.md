@@ -53,5 +53,6 @@ npm run build
 ```
 - Conteúdo: `src/content/imoveis/*.md`, com o schema em `src/content.config.ts`
 - Configurações: `src/data/site.json`
-- Cores: variáveis no topo de `src/styles/global.css`
+- Cores da marca: variáveis no topo de `src/styles/global.css` (amarelo #FFBF2D, dourado #DAC335 / #AA982A, grafite #151515)
+- Logo: redesenhada em vetor em `src/components/Icone.astro`. Arquivos prontos em `public/brand/`: `logo-horizontal.png`, `logo-horizontal-branca.png`, `icone-512.png`, `icone-circulo.svg`, `icone-dourado.svg` e `og.png` (imagem de compartilhamento)
 - Os imóveis e as fotos `exemplo-*.svg` são só demonstração. Apague-os quando cadastrar os reais.

@@ -16,7 +16,7 @@ const imoveis = defineCollection({
     iptu: z.number().optional(),
     bairro: z.string(),
     cidade: z.string(),
-    estado: z.string().default('MG'),
+    estado: z.string().default('PE'),
     endereco: z.string().optional(),
     cep: z.string().optional(),
     latitude: z.number().optional(),

@@ -89,8 +89,8 @@ collections:
       - { name: iptu, label: 'IPTU (R$/ano)', widget: number, value_type: int, required: false }
       - { name: fotos, label: Fotos, widget: image, multiple: true, hint: 'A primeira foto é a capa. Arraste para reordenar.' }
       - { name: bairro, label: Bairro, widget: string }
-      - { name: cidade, label: Cidade, widget: string, default: Belo Horizonte }
-      - { name: estado, label: UF, widget: string, default: MG }
+      - { name: cidade, label: Cidade, widget: string, default: Igarassu }
+      - { name: estado, label: UF, widget: string, default: PE }
       - { name: endereco, label: 'Endereço (opcional – não aparece no site)', widget: string, required: false, hint: 'Usado apenas no feed do Meta.' }
       - { name: cep, label: CEP, widget: string, required: false }
       - { name: latitude, label: Latitude, widget: number, value_type: float, required: false, hint: 'Exigido pelo catálogo de imóveis do Meta. Copie do Google Maps (clique direito no local).' }
@@ -114,11 +114,12 @@ collections:
         fields:
           - { name: nome, label: Nome da imobiliária, widget: string }
           - { name: slogan, label: Slogan (título da home), widget: string }
+          - { name: descricao, label: Texto de apoio da home, widget: string }
           - { name: creci, label: CRECI, widget: string }
           - { name: whatsapp, label: WhatsApp, widget: string, hint: 'Só números com DDI e DDD, ex.: 5531999999999' }
           - { name: telefone, label: Telefone exibido, widget: string }
-          - { name: email, label: E-mail, widget: string }
           - { name: endereco, label: Endereço, widget: string }
+          - { name: googleMaps, label: Link do Google (perfil/mapa), widget: string, required: false }
           - { name: instagram, label: Instagram (URL), widget: string, required: false }
           - { name: metaPixelId, label: ID do Pixel do Meta, widget: string, required: false }
           - { name: googleTagId, label: 'ID do Google Tag (G-... ou AW-...)', widget: string, required: false }

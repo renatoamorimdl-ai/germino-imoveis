@@ -1,0 +1,25 @@
+---
+// Ícone da José Germino Imóveis redesenhado em vetor (fiel ao original, nítido em qualquer tamanho).
+// variante "dourado" = versão da logo horizontal; "claro" = versão do avatar (prédios brancos/cinza).
+interface Props { variante?: 'dourado' | 'claro'; size?: number; class?: string; title?: string }
+const { variante = 'dourado', size = 56, class: cls, title = 'José Germino Imóveis' } = Astro.props;
+const c = variante === 'dourado'
+  ? { a: '#DAC335', b: '#AA982A', sombra: '#AA982A', bClaro: '#DAC335', traco: '#151515' }
+  : { a: '#FFFFFF', b: '#CDD0D6', sombra: '#A7AAB1', bClaro: '#FFFFFF', traco: '#151515' };
+---
+<svg class={cls} width={size} height={size} viewBox="120 120 285 300" role="img" aria-label={title} xmlns="http://www.w3.org/2000/svg">
+  <polygon points="290,182 330,160 330,205" fill={c.sombra} />
+  <polygon points="272,186 350,207 350,410 272,410" fill={c.b} stroke={c.traco} stroke-width="10" stroke-linejoin="miter" />
+  <polygon points="155,178 265,140 265,410 155,410" fill={c.a} stroke={c.traco} stroke-width="10" stroke-linejoin="miter" />
+  <polygon points="185,306 370,263 370,410 185,410" fill={c.bClaro} stroke={c.traco} stroke-width="10" stroke-linejoin="miter" />
+  <polygon points="190,309 275,289 275,405 190,405" fill={c.b} />
+  <line x1="140" y1="126" x2="140" y2="414" stroke={c.traco} stroke-width="5" />
+  <line x1="278" y1="126" x2="278" y2="414" stroke={c.traco} stroke-width="5" />
+  <line x1="126" y1="311" x2="398" y2="239" stroke={c.traco} stroke-width="5" />
+  <g fill={c.traco}>
+    <rect x="195" y="214" width="12" height="12" /><rect x="210" y="214" width="12" height="12" />
+    <rect x="195" y="229" width="12" height="12" /><rect x="210" y="229" width="12" height="12" />
+    <rect x="297" y="306" width="12" height="12" /><rect x="312" y="306" width="12" height="12" />
+    <rect x="297" y="321" width="12" height="12" /><rect x="312" y="321" width="12" height="12" />
+  </g>
+</svg>

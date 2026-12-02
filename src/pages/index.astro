@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Card from '../components/Card.astro';
 import Busca from '../components/Busca.astro';
 import site from '../data/site.json';
+import Icone from '../components/Icone.astro';
 import { getImoveis } from '../lib/imoveis';
 
 const ativos = await getImoveis({ incluirFechados: false });
@@ -11,9 +12,15 @@ const recentes = ativos.filter((i) => !i.data.destaque).slice(0, 6);
 ---
 <Base>
   <section class="hero">
+    <Icone class="hero__marca" size={420} variante="claro" />
     <div class="container">
-      <h1>{site.slogan}</h1>
-      <p>{ativos.length} imóveis disponíveis para compra e aluguel. Atendimento direto pelo WhatsApp.</p>
+      <h1>Transformando sonhos em realidade <span>há 35 anos</span>.</h1>
+      <p>{site.descricao}</p>
+      <ul class="selos">
+        <li>{ativos.length} imóveis disponíveis</li>
+        <li>{site.creci}</li>
+        <li>Atendimento pelo WhatsApp</li>
+      </ul>
       <Busca imoveis={ativos} />
     </div>
   </section>
