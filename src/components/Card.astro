@@ -1,0 +1,33 @@
+---
+import { TIPOS, STATUS, precoLabel, capa, type Imovel } from '../lib/imoveis';
+interface Props { imovel: Imovel }
+const { imovel } = Astro.props;
+const d = imovel.data;
+---
+<a
+  href={`/imoveis/${imovel.id}`}
+  class="card"
+  data-finalidade={d.finalidade}
+  data-tipo={d.tipo}
+  data-bairro={d.bairro}
+  data-cidade={d.cidade}
+  data-preco={d.preco}
+  data-quartos={d.quartos}
+  data-status={d.status}
+>
+  <div class="card__foto">
+    <img src={capa(imovel)} alt={d.titulo} loading="lazy" width="640" height="420" />
+    <span class={`selo selo--${d.status}`}>{d.status === 'disponivel' ? (d.finalidade === 'venda' ? 'Venda' : 'Aluguel') : STATUS[d.status]}</span>
+  </div>
+  <div class="card__info">
+    <small>{TIPOS[d.tipo]} · {d.bairro}, {d.cidade}</small>
+    <h3>{d.titulo}</h3>
+    <ul class="specs">
+      {d.area && <li>{d.area} m²</li>}
+      {d.quartos > 0 && <li>{d.quartos} quarto{d.quartos > 1 ? 's' : ''}</li>}
+      {d.vagas > 0 && <li>{d.vagas} vaga{d.vagas > 1 ? 's' : ''}</li>}
+    </ul>
+    <strong class="preco">{precoLabel(imovel)}</strong>
+    <small class="codigo">Cód. {d.codigo}</small>
+  </div>
+</a>

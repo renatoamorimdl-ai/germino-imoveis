@@ -1,0 +1,124 @@
+# Painel de administração (Sveltia CMS) – acesse https://SEU-SITE/admin
+backend:
+  name: github
+  repo: renatoamorimdl-ai/germino-imoveis   # usuário/repositório no GitHub
+  branch: main
+  base_url: https://germino-imoveis.vercel.app   # URL do site na Vercel (onde ficam /api/auth e /api/callback)
+  auth_endpoint: api/auth
+  commit_messages:
+    create: 'Novo imóvel: {{slug}}'
+    update: 'Atualiza imóvel: {{slug}}'
+    delete: 'Remove imóvel: {{slug}}'
+    uploadMedia: 'Envia foto: {{path}}'
+    deleteMedia: 'Remove foto: {{path}}'
+
+site_url: https://germino-imoveis.vercel.app
+display_url: https://germino-imoveis.vercel.app
+publish_mode: simple
+
+media_folder: public/uploads
+public_folder: /uploads
+media_libraries:
+  default:
+    config:
+      max_file_size: 15000000
+      slugify_filename: true
+      # Fotos do celular são redimensionadas e convertidas para WebP antes do upload (site mais leve)
+      transformations:
+        raster_image:
+          format: webp
+          quality: 82
+          width: 1920
+          height: 1920
+
+collections:
+  - name: imoveis
+    label: Imóveis
+    label_singular: Imóvel
+    description: Cadastre, edite ou marque como vendido. O site atualiza em ~1 minuto após publicar.
+    folder: src/content/imoveis
+    create: true
+    delete: true
+    extension: md
+    format: frontmatter
+    slug: '{{codigo}}-{{titulo}}'
+    summary: '{{codigo}} · {{titulo}} · {{status}}'
+    thumbnail: fotos
+    preview_path: 'imoveis/{{slug}}'
+    sortable_fields:
+      fields: [data, preco, titulo, codigo, status]
+      default: { field: data, direction: descending }
+    view_filters:
+      filters:
+        - { name: disponiveis, label: Disponíveis, field: status, eq: disponivel }
+        - { name: reservados, label: Reservados, field: status, eq: reservado }
+        - { name: fechados, label: Vendidos/Alugados, field: status, in: [vendido, alugado] }
+        - { name: venda, label: À venda, field: finalidade, eq: venda }
+        - { name: aluguel, label: Aluguel, field: finalidade, eq: aluguel }
+    fields:
+      - { name: titulo, label: Título do anúncio, widget: string, hint: 'Ex.: Apartamento 3 quartos com varanda gourmet' }
+      - { name: codigo, label: Código, widget: string, hint: 'Código interno, ex.: AP-1021. Aparece no WhatsApp e no feed do Meta.' }
+      - name: status
+        label: Status
+        widget: select
+        default: disponivel
+        options:
+          - { label: Disponível, value: disponivel }
+          - { label: Reservado, value: reservado }
+          - { label: Vendido, value: vendido }
+          - { label: Alugado, value: alugado }
+      - name: finalidade
+        label: Finalidade
+        widget: select
+        default: venda
+        options: [{ label: Venda, value: venda }, { label: Aluguel, value: aluguel }]
+      - name: tipo
+        label: Tipo
+        widget: select
+        options:
+          - { label: Apartamento, value: apartamento }
+          - { label: Casa, value: casa }
+          - { label: Cobertura, value: cobertura }
+          - { label: Terreno, value: terreno }
+          - { label: Ponto comercial, value: comercial }
+          - { label: Sala, value: sala }
+          - { label: Galpão, value: galpao }
+          - { label: Chácara, value: chacara }
+      - { name: preco, label: 'Preço', widget: number, before_input: 'R$', value_type: int, min: 0, hint: 'Só números. No aluguel, valor mensal.' }
+      - { name: condominio, label: 'Condomínio (R$/mês)', widget: number, value_type: int, required: false }
+      - { name: iptu, label: 'IPTU (R$/ano)', widget: number, value_type: int, required: false }
+      - { name: fotos, label: Fotos, widget: image, multiple: true, hint: 'A primeira foto é a capa. Arraste para reordenar.' }
+      - { name: bairro, label: Bairro, widget: string }
+      - { name: cidade, label: Cidade, widget: string, default: Belo Horizonte }
+      - { name: estado, label: UF, widget: string, default: MG }
+      - { name: endereco, label: 'Endereço (opcional – não aparece no site)', widget: string, required: false, hint: 'Usado apenas no feed do Meta.' }
+      - { name: cep, label: CEP, widget: string, required: false }
+      - { name: latitude, label: Latitude, widget: number, value_type: float, required: false, hint: 'Exigido pelo catálogo de imóveis do Meta. Copie do Google Maps (clique direito no local).' }
+      - { name: longitude, label: Longitude, widget: number, value_type: float, required: false }
+      - { name: area, label: 'Área (m²)', widget: number, value_type: int, required: false }
+      - { name: quartos, label: Quartos, widget: number, value_type: int, default: 0, min: 0 }
+      - { name: suites, label: Suítes, widget: number, value_type: int, default: 0, min: 0 }
+      - { name: banheiros, label: Banheiros, widget: number, value_type: int, default: 0, min: 0 }
+      - { name: vagas, label: Vagas, widget: number, value_type: int, default: 0, min: 0 }
+      - { name: caracteristicas, label: Características, widget: list, required: false, hint: 'Ex.: Piscina, Varanda gourmet, Portaria 24h' }
+      - { name: destaque, label: Destaque na página inicial, widget: boolean, default: false }
+      - { name: data, label: Data de cadastro, widget: datetime, type: date, format: YYYY-MM-DD }
+      - { name: body, label: Descrição, widget: markdown }
+
+  - name: config
+    label: Configurações do site
+    files:
+      - name: site
+        label: Dados da imobiliária
+        file: src/data/site.json
+        fields:
+          - { name: nome, label: Nome da imobiliária, widget: string }
+          - { name: slogan, label: Slogan (título da home), widget: string }
+          - { name: creci, label: CRECI, widget: string }
+          - { name: whatsapp, label: WhatsApp, widget: string, hint: 'Só números com DDI e DDD, ex.: 5531999999999' }
+          - { name: telefone, label: Telefone exibido, widget: string }
+          - { name: email, label: E-mail, widget: string }
+          - { name: endereco, label: Endereço, widget: string }
+          - { name: instagram, label: Instagram (URL), widget: string, required: false }
+          - { name: metaPixelId, label: ID do Pixel do Meta, widget: string, required: false }
+          - { name: googleTagId, label: 'ID do Google Tag (G-... ou AW-...)', widget: string, required: false }

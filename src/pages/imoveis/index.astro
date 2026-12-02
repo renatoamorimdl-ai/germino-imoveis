@@ -1,0 +1,58 @@
+---
+import Base from '../../layouts/Base.astro';
+import Card from '../../components/Card.astro';
+import Busca from '../../components/Busca.astro';
+import { getImoveis } from '../../lib/imoveis';
+
+const imoveis = await getImoveis();
+const ativos = imoveis.filter((i) => ['disponivel', 'reservado'].includes(i.data.status));
+---
+<Base title="Imóveis à venda e para alugar" description="Veja todos os imóveis disponíveis para compra e aluguel.">
+  <section class="secao container">
+    <h1>Imóveis</h1>
+    <Busca imoveis={ativos} />
+    <p id="contagem" class="contagem"></p>
+    <div class="grid" id="lista">{imoveis.map((i) => <Card imovel={i} />)}</div>
+    <p class="vazio" id="vazio" hidden>Nenhum imóvel encontrado com esses filtros. <a href="/imoveis">Limpar filtros</a></p>
+  </section>
+
+  <script>
+    // Filtro feito no navegador: o site continua 100% estático e a URL guarda os filtros (bom para anúncios e UTMs).
+    const form = document.getElementById('busca') as HTMLFormElement;
+    const cards = [...document.querySelectorAll<HTMLElement>('#lista .card')];
+    const contagem = document.getElementById('contagem')!;
+    const vazio = document.getElementById('vazio')!;
+
+    function aplicar() {
+      const f = new FormData(form);
+      const fin = f.get('finalidade'), tipo = f.get('tipo'), bairro = f.get('bairro');
+      const quartos = Number(f.get('quartos') || 0), max = Number(f.get('max') || 0);
+      let n = 0;
+      for (const c of cards) {
+        const d = c.dataset;
+        const ok = (!fin || d.finalidade === fin) && (!tipo || d.tipo === tipo) && (!bairro || d.bairro === bairro)
+          && Number(d.quartos) >= quartos && (!max || Number(d.preco) <= max);
+        c.hidden = !ok;
+        if (ok && (d.status === 'disponivel' || d.status === 'reservado')) n++;
+      }
+      contagem.textContent = `${n} imóve${n === 1 ? 'l disponível' : 'is disponíveis'}`;
+      vazio.hidden = cards.some((c) => !c.hidden);
+    }
+
+    // Preenche o formulário com os filtros que vieram na URL (?finalidade=venda&bairro=...)
+    const params = new URLSearchParams(location.search);
+    for (const [k, v] of params) {
+      const el = form.elements.namedItem(k) as HTMLInputElement | null;
+      if (el) el.value = v;
+    }
+    form.addEventListener('input', () => {
+      aplicar();
+      const q = new URLSearchParams();
+      for (const [k, v] of new FormData(form)) if (v) q.set(k, String(v));
+      for (const [k, v] of params) if (k.startsWith('utm_') || k === 'gclid' || k === 'fbclid') q.set(k, v);
+      history.replaceState(null, '', q.size ? `?${q}` : location.pathname);
+    });
+    form.addEventListener('submit', (e) => { e.preventDefault(); aplicar(); });
+    aplicar();
+  </script>
+</Base>

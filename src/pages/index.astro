@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import Card from '../components/Card.astro';
+import Busca from '../components/Busca.astro';
+import site from '../data/site.json';
+import { getImoveis } from '../lib/imoveis';
+
+const ativos = await getImoveis({ incluirFechados: false });
+const destaques = ativos.filter((i) => i.data.destaque).slice(0, 6);
+const recentes = ativos.filter((i) => !i.data.destaque).slice(0, 6);
+---
+<Base>
+  <section class="hero">
+    <div class="container">
+      <h1>{site.slogan}</h1>
+      <p>{ativos.length} imóveis disponíveis para compra e aluguel. Atendimento direto pelo WhatsApp.</p>
+      <Busca imoveis={ativos} />
+    </div>
+  </section>
+
+  {destaques.length > 0 && (
+    <section class="secao container">
+      <div class="secao__topo"><h2>Destaques</h2><a href="/imoveis">Ver todos →</a></div>
+      <div class="grid">{destaques.map((i) => <Card imovel={i} />)}</div>
+    </section>
+  )}
+
+  {recentes.length > 0 && (
+    <section class="secao container">
+      <div class="secao__topo"><h2>Novidades</h2><a href="/imoveis">Ver todos →</a></div>
+      <div class="grid">{recentes.map((i) => <Card imovel={i} />)}</div>
+    </section>
+  )}
+</Base>

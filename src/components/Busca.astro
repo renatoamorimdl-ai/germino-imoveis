@@ -1,0 +1,42 @@
+---
+import { TIPOS, type Imovel } from '../lib/imoveis';
+interface Props { imoveis: Imovel[] }
+const { imoveis } = Astro.props;
+// As opções de tipo e bairro saem dos imóveis cadastrados: nunca aparece filtro vazio.
+const tipos = [...new Set(imoveis.map((i) => i.data.tipo))].sort();
+const bairros = [...new Set(imoveis.map((i) => i.data.bairro))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+---
+<form class="busca" action="/imoveis" method="get" id="busca">
+  <label>Quero
+    <select name="finalidade">
+      <option value="">Comprar ou alugar</option>
+      <option value="venda">Comprar</option>
+      <option value="aluguel">Alugar</option>
+    </select>
+  </label>
+  <label>Tipo
+    <select name="tipo">
+      <option value="">Todos</option>
+      {tipos.map((t) => <option value={t}>{TIPOS[t]}</option>)}
+    </select>
+  </label>
+  <label>Bairro
+    <select name="bairro">
+      <option value="">Todos</option>
+      {bairros.map((b) => <option value={b}>{b}</option>)}
+    </select>
+  </label>
+  <label>Quartos
+    <select name="quartos">
+      <option value="">Qualquer</option>
+      <option value="1">1+</option>
+      <option value="2">2+</option>
+      <option value="3">3+</option>
+      <option value="4">4+</option>
+    </select>
+  </label>
+  <label>Preço máximo
+    <input type="number" name="max" inputmode="numeric" placeholder="R$" min="0" step="1000" />
+  </label>
+  <button class="btn" type="submit">Buscar</button>
+</form>

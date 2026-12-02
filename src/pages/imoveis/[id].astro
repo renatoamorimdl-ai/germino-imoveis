@@ -1,0 +1,134 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Card from '../../components/Card.astro';
+import site from '../../data/site.json';
+import { getImoveis, TIPOS, STATUS, brl, precoLabel, whatsappLink, capa, type Imovel } from '../../lib/imoveis';
+
+export async function getStaticPaths() {
+  const imoveis = await getImoveis();
+  return imoveis.map((imovel) => ({ params: { id: imovel.id }, props: { imovel, todos: imoveis } }));
+}
+
+const { imovel, todos } = Astro.props as { imovel: Imovel; todos: Imovel[] };
+const d = imovel.data;
+const { Content } = await render(imovel);
+const url = new URL(`/imoveis/${imovel.id}`, Astro.site).href;
+const fechado = d.status === 'vendido' || d.status === 'alugado';
+const fotos = d.fotos.length ? d.fotos : [capa(imovel)];
+const parecidos = todos
+  .filter((i) => i.id !== imovel.id && i.data.finalidade === d.finalidade && ['disponivel', 'reservado'].includes(i.data.status))
+  .sort((a, b) => Number(b.data.bairro === d.bairro) - Number(a.data.bairro === d.bairro) || Math.abs(a.data.preco - d.preco) - Math.abs(b.data.preco - d.preco))
+  .slice(0, 3);
+
+const descricao = `${TIPOS[d.tipo]} ${d.finalidade === 'venda' ? 'à venda' : 'para alugar'} em ${d.bairro}, ${d.cidade}` +
+  `${d.area ? ` · ${d.area} m²` : ''}${d.quartos ? ` · ${d.quartos} quartos` : ''} · ${precoLabel(imovel)}`;
+
+// Dados estruturados para o Google (schema.org)
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'RealEstateListing',
+  name: d.titulo,
+  url,
+  image: fotos.map((f) => new URL(f, Astro.site).href),
+  datePosted: d.data.toISOString().slice(0, 10),
+  offers: {
+    '@type': 'Offer',
+    price: d.preco,
+    priceCurrency: 'BRL',
+    availability: fechado ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
+    businessFunction: d.finalidade === 'venda' ? 'http://purl.org/goodrelations/v1#Sell' : 'http://purl.org/goodrelations/v1#LeaseOut',
+  },
+  address: { '@type': 'PostalAddress', addressLocality: d.cidade, addressRegion: d.estado, addressCountry: 'BR' },
+};
+---
+<Base title={d.titulo} description={descricao} image={fotos[0]}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  {site.metaPixelId && (
+    <script slot="head" is:inline define:vars={{ codigo: d.codigo, preco: d.preco }}>
+      window.addEventListener('load', function () {
+        if (window.fbq) fbq('track', 'ViewContent', { content_ids: [codigo], content_type: 'home_listing', value: preco, currency: 'BRL' });
+      });
+    </script>
+  )}
+
+  <div class="container">
+    <a href="/imoveis" class="voltar">← Voltar para a lista</a>
+
+    <div class="galeria" id="galeria">
+      {fotos.map((f, n) => <img src={f} alt={`${d.titulo} – foto ${n + 1}`} loading={n === 0 ? 'eager' : 'lazy'} data-n={n} />)}
+    </div>
+
+    <div class="imovel">
+      <article>
+        <small>{TIPOS[d.tipo]} · {d.bairro}, {d.cidade}/{d.estado} · Cód. {d.codigo}</small>
+        <h1>{d.titulo}</h1>
+        {d.status !== 'disponivel' && <p><span class={`selo selo--${d.status}`} style="position:static">{STATUS[d.status]}</span></p>}
+
+        <div class="ficha">
+          {d.area && <div><strong>{d.area} m²</strong><span>Área</span></div>}
+          {d.quartos > 0 && <div><strong>{d.quartos}</strong><span>Quartos</span></div>}
+          {d.suites > 0 && <div><strong>{d.suites}</strong><span>Suítes</span></div>}
+          {d.banheiros > 0 && <div><strong>{d.banheiros}</strong><span>Banheiros</span></div>}
+          {d.vagas > 0 && <div><strong>{d.vagas}</strong><span>Vagas</span></div>}
+        </div>
+
+        <div class="descricao"><Content /></div>
+
+        {d.caracteristicas.length > 0 && (
+          <>
+            <h2>Características</h2>
+            <ul class="tags">{d.caracteristicas.map((c) => <li>{c}</li>)}</ul>
+          </>
+        )}
+      </article>
+
+      <aside class="box box--sticky">
+        <ul class="valores">
+          <li>{precoLabel(imovel)}</li>
+          {d.condominio && <li><span>Condomínio</span><span>{brl(d.condominio)}</span></li>}
+          {d.iptu && <li><span>IPTU (ano)</span><span>{brl(d.iptu)}</span></li>}
+        </ul>
+        {fechado ? (
+          <a class="btn btn--full" href={`/imoveis?finalidade=${d.finalidade}&bairro=${encodeURIComponent(d.bairro)}`}>Ver imóveis parecidos</a>
+        ) : (
+          <a class="btn btn--full" href={whatsappLink(imovel, url)} data-lead="imovel" data-codigo={d.codigo}>Quero saber mais pelo WhatsApp</a>
+        )}
+        <p style="font-size:.8rem;color:var(--suave);margin-bottom:0">{site.nome} · {site.creci}</p>
+      </aside>
+    </div>
+
+    {parecidos.length > 0 && (
+      <section class="secao">
+        <h2>Você também pode gostar</h2>
+        <div class="grid">{parecidos.map((i) => <Card imovel={i} />)}</div>
+      </section>
+    )}
+  </div>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Fotos do imóvel">
+    <button class="lb-fechar" aria-label="Fechar">×</button>
+    <button class="lb-ant" aria-label="Foto anterior">‹</button>
+    <img alt="" />
+    <button class="lb-prox" aria-label="Próxima foto">›</button>
+  </div>
+
+  <script>
+    const imgs = [...document.querySelectorAll<HTMLImageElement>('#galeria img')];
+    const lb = document.getElementById('lightbox')!;
+    const lbImg = lb.querySelector('img')!;
+    let atual = 0;
+    const mostrar = (n: number) => { atual = (n + imgs.length) % imgs.length; lbImg.src = imgs[atual].src; lbImg.alt = imgs[atual].alt; lb.classList.add('aberto'); };
+    imgs.forEach((img, n) => img.addEventListener('click', () => mostrar(n)));
+    lb.querySelector('.lb-fechar')!.addEventListener('click', () => lb.classList.remove('aberto'));
+    lb.querySelector('.lb-ant')!.addEventListener('click', () => mostrar(atual - 1));
+    lb.querySelector('.lb-prox')!.addEventListener('click', () => mostrar(atual + 1));
+    lb.addEventListener('click', (e) => { if (e.target === lb) lb.classList.remove('aberto'); });
+    document.addEventListener('keydown', (e) => {
+      if (!lb.classList.contains('aberto')) return;
+      if (e.key === 'Escape') lb.classList.remove('aberto');
+      if (e.key === 'ArrowLeft') mostrar(atual - 1);
+      if (e.key === 'ArrowRight') mostrar(atual + 1);
+    });
+  </script>
+</Base>
